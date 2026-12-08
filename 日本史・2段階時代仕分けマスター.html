@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>日本史・2段階時代仕分けマスター｜中3受験対策</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-pattern: radial-gradient(#cbd5e1 1px, transparent 1px);
+    }
+
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background-color: #f8fafc;
+      background-image: var(--bg-pattern);
+      background-size: 20px 20px;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow-x: hidden;
+    }
+
+    .font-pop {
+      font-family: 'Zen Maru Gothic', 'Noto Sans JP', sans-serif;
+    }
+
+    /* ドラッグ中のカードスタイル */
+    .word-card {
+      touch-action: none;
+      cursor: grab;
+      transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.16s ease, border-color 0.16s ease;
+      will-change: transform;
+    }
+
+    .word-card.dragging {
+      cursor: grabbing;
+      transition: none !important;
+      z-index: 50;
+      box-shadow: 0 25px 35px -5px rgba(15, 23, 42, 0.25), 0 10px 15px -6px rgba(15, 23, 42, 0.15);
+    }
+
+    /* ドロップゾーン */
+    .drop-zone {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .drop-zone.drag-over {
+      transform: scale(1.05) translateY(-4px);
+      box-shadow: 0 14px 26px -4px rgba(0, 0, 0, 0.2);
+      z-index: 20;
+    }
+
+    /* アニメーション */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px) rotate(-2deg); }
+      40% { transform: translateX(10px) rotate(2deg); }
+      60% { transform: translateX(-8px) rotate(-1deg); }
+      80% { transform: translateX(8px) rotate(1deg); }
+    }
+
+    .animate-shake {
+      animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.86) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .animate-pop-in {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-48px) scale(1.15); }
+    }
+
+    .floating-score {
+      animation: floatUp 0.75s ease-out forwards;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+  <!-- ヘッダー -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+      <button id="homeBtn" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-pop font-black text-lg shadow-sm group-hover:scale-105 transition">
+          歴
+        </div>
+        <div>
+          <h1 class="font-pop font-black text-base sm:text-lg text-slate-900 leading-tight">2段階・時代仕分けマスター</h1>
+          <p class="text-[11px] font-bold text-slate-500">中3日本史｜5大時代 → 全17時代ドリル</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <!-- 効果音切り替え -->
+        <button id="soundToggleBtn" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="効果音オン/オフ" aria-label="効果音切り替え">
+          <svg id="soundOnIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+          </svg>
+          <svg id="soundOffIcon" class="w-5 h-5 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+          </svg>
+        </button>
+
+        <!-- 単語帳モーダルボタン -->
+        <button id="dictBtn" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+          <span>全単語帳</span>
+          <span id="totalWordsBadge" class="bg-indigo-600 text-white text-[10px] px-1.5 py-0.5 rounded-full">168</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 flex flex-col justify-center">
+
+    <!-- ==================== 1. スタート画面 ==================== -->
+    <section id="startScreen" class="animate-pop-in space-y-5">
+      <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-sm border border-slate-200/80 text-center space-y-3.5">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">
+          <span>🔥 高校入試・時代感覚を完全マスター</span>
+        </div>
+        <h2 class="font-pop font-black text-2xl sm:text-3xl text-slate-900 tracking-tight leading-snug">
+          2段階ドラッグで<br class="sm:hidden">17の時代へ仕分けよう！
+        </h2>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm font-bold text-slate-600 pt-1">
+          <span class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200">STEP 1：5大時代へドラッグ</span>
+          <span class="text-slate-400 font-black">▶</span>
+          <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">STEP 2：詳細17時代へドラッグ</span>
+        </div>
+
+        <!-- ヒント設定 -->
+        <div class="pt-2">
+          <label class="inline-flex items-center gap-2.5 bg-slate-100 px-4 py-2 rounded-2xl cursor-pointer hover:bg-slate-200/70 transition">
+            <input type="checkbox" id="hintToggleStart" class="w-4 h-4 accent-indigo-600 rounded" checked>
+            <span class="text-xs sm:text-sm font-bold text-slate-700">キーワードヒントを表示する</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 出題モード選択（4モード） -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- サクッと10問 -->
+        <button onclick="startGame('quick')" class="group bg-white hover:bg-indigo-50/70 border-2 border-slate-200 hover:border-indigo-500 rounded-3xl p-4 sm:p-5 text-left transition shadow-sm flex items-center justify-between">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">⚡</span>
+              <span class="font-pop font-black text-base sm:text-lg text-slate-900 group-hover:text-indigo-700">サクッと10問</span>
+            </div>
+            <p class="text-xs text-slate-500 font-medium">全時代からランダム10問。スキマ時間の確認に！</p>
+          </div>
+          <span class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-black group-hover:translate-x-1 transition">→</span>
+        </button>
+
+        <!-- じっくり20問 -->
+        <button onclick="startGame('standard')" class="group bg-white hover:bg-emerald-50/70 border-2 border-slate-200 hover:border-emerald-500 rounded-3xl p-4 sm:p-5 text-left transition shadow-sm flex items-center justify-between">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🎯</span>
+              <span class="font-pop font-black text-base sm:text-lg text-slate-900 group-hover:text-emerald-700">じっくり20問</span>
+            </div>
+            <p class="text-xs text-slate-500 font-medium">全時代から20問出題。実戦力を鍛えよう！</p>
+          </div>
+          <span class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-black group-hover:translate-x-1 transition">→</span>
+        </button>
+
+        <!-- エンドレス・サバイバル -->
+        <button onclick="startGame('survival')" class="group bg-white hover:bg-amber-50/70 border-2 border-slate-200 hover:border-amber-500 rounded-3xl p-4 sm:p-5 text-left transition shadow-sm flex items-center justify-between">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🔥</span>
+              <span class="font-pop font-black text-base sm:text-lg text-slate-900 group-hover:text-amber-700">エンドレス・サバイバル</span>
+            </div>
+            <p class="text-xs text-slate-500 font-medium">ライフ3つで何問連続クリアできるか限界挑戦！</p>
+          </div>
+          <span class="w-9 h-9 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center font-black group-hover:translate-x-1 transition">→</span>
+        </button>
+
+        <!-- 苦手単語を集中特訓 -->
+        <button onclick="startGame('weak')" class="group bg-white hover:bg-rose-50/70 border-2 border-slate-200 hover:border-rose-500 rounded-3xl p-4 sm:p-5 text-left transition shadow-sm flex items-center justify-between">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">💪</span>
+              <span class="font-pop font-black text-base sm:text-lg text-slate-900 group-hover:text-rose-700">苦手単語を集中特訓</span>
+              <span id="weakCountBadge" class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold">0語</span>
+            </div>
+            <p class="text-xs text-slate-500 font-medium">間違えた単語が自動保存！弱点をゼロにしよう。</p>
+          </div>
+          <span class="w-9 h-9 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center font-black group-hover:translate-x-1 transition">→</span>
+        </button>
+      </div>
+
+      <!-- 時代別ピンポイント特訓 -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-pop font-black text-sm sm:text-base text-slate-800 flex items-center gap-1.5">
+            <span>📌 時代別ピンポイント特訓</span>
+          </h3>
+          <span class="text-[11px] font-bold text-slate-400">苦手な時代だけ集中練習！</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <button onclick="startEraPinpoint(0)" class="p-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-center transition active:scale-95">
+            <div class="font-pop font-black text-xs sm:text-sm text-amber-900">1.原始・古代</div>
+            <div class="text-[10px] font-bold text-amber-700">縄文〜平安</div>
+          </button>
+          <button onclick="startEraPinpoint(1)" class="p-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-center transition active:scale-95">
+            <div class="font-pop font-black text-xs sm:text-sm text-emerald-900">2.中世</div>
+            <div class="text-[10px] font-bold text-emerald-700">鎌倉〜安土桃山</div>
+          </button>
+          <button onclick="startEraPinpoint(2)" class="p-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-center transition active:scale-95">
+            <div class="font-pop font-black text-xs sm:text-sm text-sky-900">3.近世</div>
+            <div class="text-[10px] font-bold text-sky-700">江戸〜幕末</div>
+          </button>
+          <button onclick="startEraPinpoint(3)" class="p-2.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-center transition active:scale-95">
+            <div class="font-pop font-black text-xs sm:text-sm text-indigo-900">4.近代</div>
+            <div class="text-[10px] font-bold text-indigo-700">明治〜大正</div>
+          </button>
+          <button onclick="startEraPinpoint(4)" class="col-span-2 sm:col-span-1 p-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-center transition active:scale-95">
+            <div class="font-pop font-black text-xs sm:text-sm text-rose-900">5.現代</div>
+            <div class="text-[10px] font-bold text-rose-700">昭和〜令和</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. ゲームプレイ画面 ==================== -->
+    <section id="gameScreen" class="hidden flex-col justify-between space-y-3 sm:space-y-5">
+      <!-- ステータスバー -->
+      <div class="bg-white rounded-2xl px-4 py-2.5 shadow-sm border border-slate-200 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <div id="progressText" class="font-pop font-black text-base sm:text-lg text-slate-800">
+            1 / 10
+          </div>
+          <div id="livesDisplay" class="hidden items-center gap-0.5 text-sm sm:text-base">
+            ❤️❤️❤️
+          </div>
+          <button id="hintToggleGame" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-700 transition">
+            💡 ヒント: ON
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div id="comboBadge" class="opacity-0 transition-opacity px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-pop font-black text-xs">
+            🔥 0 COMBO
+          </div>
+          <div class="text-right">
+            <span class="text-[10px] font-bold text-slate-400 block leading-none">SCORE</span>
+            <span id="scoreText" class="font-pop font-black text-lg text-indigo-600 leading-tight">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ステップ表示インジケーター -->
+      <div class="flex items-center justify-center gap-2">
+        <div id="step1Pill" class="px-3.5 py-1 rounded-full text-xs font-pop font-black transition-all bg-indigo-600 text-white shadow-xs">
+          STEP 1：5大時代へ仕分け
+        </div>
+        <span class="text-slate-400 text-xs font-black">▶</span>
+        <div id="step2Pill" class="px-3.5 py-1 rounded-full text-xs font-pop font-black transition-all bg-slate-200 text-slate-500">
+          STEP 2：詳細時代へ仕分け
+        </div>
+      </div>
+
+      <!-- カード配置エリア -->
+      <div class="relative flex flex-col items-center justify-center min-h-[195px] sm:min-h-[225px]">
+        <!-- フィードバックバナー -->
+        <div id="feedbackBanner" class="hidden w-full max-w-md mb-2.5 px-4 py-2 rounded-2xl text-center font-bold text-xs sm:text-sm shadow-xs">
+        </div>
+
+        <!-- 単語カード -->
+        <div id="cardContainer" class="relative w-full max-w-sm flex justify-center items-center z-20">
+          <div id="wordCard" class="word-card w-full bg-white border-2 border-slate-300 rounded-3xl p-5 sm:p-7 shadow-lg text-center relative select-none">
+            <!-- ステップ1完了バッジ -->
+            <div id="step1ClearedBadge" class="hidden mb-2">
+              <span class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+                ✔ <span id="step1EraLabel">原始・古代</span> クリア！次は詳細時代へ！
+              </span>
+            </div>
+
+            <!-- キーワードヒント -->
+            <div id="hintBox" class="mb-2">
+              <span id="hintText" class="inline-block px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-900 text-xs font-bold">
+                💡 645年・中大兄皇子と中臣鎌足
+              </span>
+            </div>
+
+            <!-- 単語本体 -->
+            <div id="wordText" class="font-pop font-black text-2xl sm:text-3xl text-slate-900 tracking-tight leading-snug py-1">
+              大化の改新
+            </div>
+
+            <!-- 操作ガイド -->
+            <div id="cardGuideText" class="mt-2.5 text-[11px] font-bold text-slate-400">
+              👇 下の5大時代ボックスへドラッグ（またはタップ）
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ドロップゾーンエリア（ステップ1とステップ2で中身が切り替わる） -->
+      <div class="space-y-2">
+        <div id="dropZonesGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <!-- JSで動的にボタン生成 -->
+        </div>
+        <p id="shortcutHelpText" class="text-center text-[11px] text-slate-400 font-medium hidden sm:block">
+          キーボードの数字キー <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-600">1</kbd> 〜 <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-600">5</kbd> でも素早く仕分けできます
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 3. リザルト画面 ==================== -->
+    <section id="resultScreen" class="hidden animate-pop-in space-y-5">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 text-center space-y-5">
+        <div class="space-y-1">
+          <p class="text-xs font-extrabold text-indigo-600 uppercase tracking-wider">RESULT</p>
+          <h2 class="font-pop font-black text-2xl sm:text-3xl text-slate-900">2段階仕分け完了！お疲れさま！</h2>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8 py-2">
+          <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex flex-col items-center justify-center shadow-md">
+            <span class="text-[10px] font-extrabold opacity-90">RANK</span>
+            <span id="resultRank" class="font-pop font-black text-5xl leading-none">S</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 sm:gap-4 text-center">
+            <div class="bg-slate-50 px-3 py-3 rounded-2xl border border-slate-200/70">
+              <div class="text-[11px] font-bold text-slate-500">スコア</div>
+              <div id="resultScore" class="font-pop font-black text-xl sm:text-2xl text-indigo-600">1500</div>
+            </div>
+            <div class="bg-slate-50 px-3 py-3 rounded-2xl border border-slate-200/70">
+              <div class="text-[11px] font-bold text-slate-500">完全正答率</div>
+              <div id="resultAccuracy" class="font-pop font-black text-xl sm:text-2xl text-emerald-600">100%</div>
+            </div>
+            <div class="bg-slate-50 px-3 py-3 rounded-2xl border border-slate-200/70">
+              <div class="text-[11px] font-bold text-slate-500">最大コンボ</div>
+              <div id="resultCombo" class="font-pop font-black text-xl sm:text-2xl text-amber-600">10</div>
+            </div>
+          </div>
+        </div>
+
+        <p id="resultComment" class="text-sm font-bold bg-indigo-50/80 text-indigo-900 py-3 px-4 rounded-2xl">
+          完璧！17時代の流れがバッチリ頭に入ってるね！
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <button id="retryMistakesBtn" onclick="startGame('sessionWeak')" class="hidden px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-pop font-black text-sm shadow-sm transition">
+            間違えた単語だけ再挑戦！
+          </button>
+          <button onclick="replaySameMode()" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-pop font-black text-sm shadow-sm transition">
+            もう1回プレイ
+          </button>
+          <button onclick="showStartScreen()" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-pop font-black text-sm transition">
+            モード選択へ戻る
+          </button>
+        </div>
+      </div>
+
+      <!-- 出題振り返りリスト -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-pop font-black text-base text-slate-800">📝 出題ふりかえり＆ワンポイント解説</h3>
+          <span class="text-[11px] font-bold text-slate-400">間違えた単語は苦手リストに追加済み</span>
+        </div>
+        <div id="reviewList" class="divide-y divide-slate-100 max-h-96 overflow-y-auto pr-1">
+          <!-- JSで挿入 -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 単語帳モーダル ==================== -->
+  <div id="dictModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-pop-in">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 id="dictModalTitle" class="font-pop font-black text-lg text-slate-900">全17時代・収録単語帳</h3>
+          <p class="text-xs text-slate-500 font-medium">赤枠はこれまでに間違えた苦手単語です</p>
+        </div>
+        <button id="closeDictBtn" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-600">✕</button>
+      </div>
+
+      <!-- 大時代タブ -->
+      <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex gap-1.5 overflow-x-auto">
+        <button onclick="renderDictTab(0)" class="dict-tab px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap" data-tab="0">1.原始・古代</button>
+        <button onclick="renderDictTab(1)" class="dict-tab px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap" data-tab="1">2.中世</button>
+        <button onclick="renderDictTab(2)" class="dict-tab px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap" data-tab="2">3.近世</button>
+        <button onclick="renderDictTab(3)" class="dict-tab px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap" data-tab="3">4.近代</button>
+        <button onclick="renderDictTab(4)" class="dict-tab px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap" data-tab="4">5.現代</button>
+      </div>
+
+      <div id="dictContent" class="p-5 overflow-y-auto space-y-4">
+        <!-- JSで描画 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toastMsg" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 時代マスタ＆収録単語データベース（全17時代・168語）
+    // ==========================================
+    const MACRO_ERAS = [
+      {
+        id: 0,
+        name: "原始・古代",
+        range: "縄文〜平安",
+        theme: {
+          bg: "bg-amber-50",
+          hover: "hover:bg-amber-100/90",
+          border: "border-amber-300",
+          hoverBorder: "hover:border-amber-500",
+          badge: "bg-amber-500",
+          title: "text-amber-950",
+          sub: "text-amber-700",
+          ring: "ring-amber-400"
+        },
+        subEras: [
+          { id: "jomon", name: "縄文", desc: "狩猟・採集" },
+          { id: "yayoi", name: "弥生", desc: "稲作・クニ" },
+          { id: "kofun", name: "古墳", desc: "大和政権" },
+          { id: "asuka", name: "飛鳥", desc: "聖徳太子・改新" },
+          { id: "nara", name: "奈良", desc: "平城京・律令" },
+          { id: "heian", name: "平安", desc: "平安京・国風" }
+        ]
+      },
+      {
+        id: 1,
+        name: "中世",
+        range: "鎌倉〜安土桃山",
+        theme: {
+          bg: "bg-emerald-50",
+          hover: "hover:bg-emerald-100/90",
+          border: "border-emerald-300",
+          hoverBorder: "hover:border-emerald-500",
+          badge: "bg-emerald-500",
+          title: "text-emerald-950",
+          sub: "text-emerald-700",
+          ring: "ring-emerald-400"
+        },
+        subEras: [
+          { id: "kamakura", name: "鎌倉", desc: "源頼朝・執権" },
+          { id: "nanbokucho", name: "南北朝", desc: "建武・二つの朝廷" },
+          { id: "muromachi", name: "室町", desc: "足利氏・応仁の乱" },
+          { id: "sengoku", name: "戦国", desc: "下剋上・鉄砲伝来" },
+          { id: "azuchimomoyama", name: "安土桃山", desc: "信長・秀吉" }
+        ]
+      },
+      {
+        id: 2,
+        name: "近世",
+        range: "江戸〜幕末",
+        theme: {
+          bg: "bg-sky-50",
+          hover: "hover:bg-sky-100/90",
+          border: "border-sky-300",
+          hoverBorder: "hover:border-sky-500",
+          badge: "bg-sky-500",
+          title: "text-sky-950",
+          sub: "text-sky-700",
+          ring: "ring-sky-400"
+        },
+        subEras: [
+          { id: "edo_early_mid", name: "江戸（前期・中期）", desc: "家康〜三大改革" },
+          { id: "edo_bakumatsu", name: "江戸（幕末）", desc: "黒船来航〜大政奉還" }
+        ]
+      },
+      {
+        id: 3,
+        name: "近代",
+        range: "明治〜大正",
+        theme: {
+          bg: "bg-indigo-50",
+          hover: "hover:bg-indigo-100/90",
+          border: "border-indigo-300",
+          hoverBorder: "hover:border-indigo-500",
+          badge: "bg-indigo-500",
+          title: "text-indigo-950",
+          sub: "text-indigo-700",
+          ring: "ring-indigo-400"
+        },
+        subEras: [
+          { id: "meiji", name: "明治", desc: "維新・憲法・日清日露" },
+          { id: "taisho", name: "大正", desc: "第一次大戦・デモクラシー" }
+        ]
+      },
+      {
+        id: 4,
+        name: "現代",
+        range: "昭和〜令和",
+        theme: {
+          bg: "bg-rose-50",
+          hover: "hover:bg-rose-100/90",
+          border: "border-rose-300",
+          hoverBorder: "hover:border-rose-500",
+          badge: "bg-rose-500",
+          title: "text-rose-950",
+          sub: "text-rose-700",
+          ring: "ring-rose-400"
+        },
+        subEras: [
+          { id: "showa_prewar", name: "昭和（戦前・戦中）", desc: "恐慌〜太平洋戦争" },
+          { id: "showa_postwar", name: "昭和（戦後）", desc: "GHQ・高度経済成長" },
+          { id: "heisei_reiwa", name: "平成・令和", desc: "消費税・震災・SDGs" }
+        ]
+      }
+    ];
+
+    // [単語, 大時代ID, 詳細時代ID, キーワードヒント・解説]
+    const WORD_ENTRIES = [
+      // 0: 原始・古代 - 縄文
+      ["縄文時代", 0, "jomon", "約1万数千年前〜、狩り・漁・採集中心の時代"],
+      ["縄文土器", 0, "jomon", "縄目の文様がついた黒褐色の土器"],
+      ["竪穴住居", 0, "jomon", "地面を掘りくぼめて柱を立てた住居"],
+      ["貝塚", 0, "jomon", "食べかすの貝殻や土器を捨てたゴミ捨て場"],
+
+      // 0: 原始・古代 - 弥生
+      ["弥生時代", 0, "yayoi", "大陸から稲作や金属器が伝わった時代"],
+      ["弥生土器", 0, "yayoi", "薄手で高温で焼かれた赤褐色の土器"],
+      ["稲作", 0, "yayoi", "水田での米づくり。貧富の差や争いのきっかけに"],
+      ["高床倉庫", 0, "yayoi", "ねずみや湿気を防いで収穫した米を保管する建物"],
+      ["邪馬台国", 0, "yayoi", "3世紀ごろに栄えた小国の連合の中心"],
+      ["卑弥呼", 0, "yayoi", "邪馬台国の女王。魏に使いを送り「親魏倭王」の称号を得る"],
+
+      // 0: 原始・古代 - 古墳
+      ["古墳時代", 0, "kofun", "3世紀後半〜、豪族の大きな墓がつくられた時代"],
+      ["大仙古墳（仁徳天皇陵古墳）", 0, "kofun", "大阪府堺市にある日本最大の前方後円墳"],
+
+      // 0: 原始・古代 - 飛鳥
+      ["聖徳太子", 0, "asuka", "推古天皇の摂政として天皇中心の政治をめざす"],
+      ["十七条の憲法", 0, "asuka", "聖徳太子が定めた役人の心構え"],
+      ["冠位十二階", 0, "asuka", "家柄にとらわれず能力や功績で役人を登用する制度"],
+      ["遣隋使", 0, "asuka", "小野妹子らを中国の隋に派遣した使節"],
+      ["大化の改新", 0, "asuka", "645年、蘇我氏を倒して始まった政治改革"],
+      ["中大兄皇子（天智天皇）", 0, "asuka", "中臣鎌足と協力して大化の改新を進めた皇子"],
+      ["中臣鎌足", 0, "asuka", "大化の改新の功績で「藤原」の姓を与えられた人物"],
+      ["公地公民", 0, "asuka", "全国の土地と人々をすべて国家の直接支配とする制度"],
+
+      // 0: 原始・古代 - 奈良
+      ["大宝律令", 0, "nara", "701年、唐の律令を手本に完成した本格的な法典"],
+      ["平城京", 0, "nara", "710年に都が移された、唐の長安にならった都"],
+      ["口分田", 0, "nara", "6歳以上のすべての人々に国家から貸し与えられた田"],
+      ["班田収授法", 0, "nara", "口分田を与え、死後に国へ返還させる制度"],
+      ["墾田永年私財法", 0, "nara", "743年、新しく開墾した土地の永久私有を認めた法"],
+      ["遣唐使", 0, "nara", "唐の制度や文化を学ぶために派遣された使節（894年廃止）"],
+      ["天平文化", 0, "nara", "聖武天皇のころ栄えた国際色豊かな仏教文化"],
+
+      // 0: 原始・古代 - 平安
+      ["平安京", 0, "heian", "794年、桓武天皇が移した現在の京都の都"],
+      ["桓武天皇", 0, "heian", "平安京に遷都し、坂上田村麻呂を征夷大将軍に任命"],
+      ["藤原道長", 0, "heian", "娘を天皇のきさきにして摂関政治の全盛期を築く"],
+      ["摂関政治", 0, "heian", "藤原氏が摂政・関白として実権を握った政治"],
+      ["国風文化", 0, "heian", "遣唐使の廃止後、日本の風土や感情に合った貴族文化"],
+      ["かな文字", 0, "heian", "漢字をもとに作られた日本独自の文字（ひらがな・カタカナ）"],
+      ["源氏物語（紫式部）", 0, "heian", "紫式部がかな文字で書いた長編恋愛小説"],
+      ["枕草子（清少納言）", 0, "heian", "清少納言が宮中の様子や自然を鋭く描いた随筆"],
+      ["院政", 0, "heian", "白河上皇が天皇の位をゆずった後も上皇として行った政治"],
+      ["平清盛", 0, "heian", "武士として初めて太政大臣になり日宋貿易を拡大"],
+      ["日宋貿易", 0, "heian", "平清盛が大輪田泊を整備して進めた中国（宋）との貿易"],
+
+      // 1: 中世 - 鎌倉
+      ["源頼朝", 1, "kamakura", "1192年に征夷大将軍となり鎌倉幕府を開いた人物"],
+      ["鎌倉幕府", 1, "kamakura", "源頼朝が鎌倉に開いた日本初の本格的な武家政権"],
+      ["守護・地頭", 1, "kamakura", "国ごとの軍事・警察と、荘園・公領の管理・徴税役"],
+      ["御恩と奉公", 1, "kamakura", "将軍が領地を保障し、御家人が軍役などを務める主従関係"],
+      ["封建制度", 1, "kamakura", "土地を仲立ちとして主君と家臣が結ぶ社会仕組み"],
+      ["北条政子", 1, "kamakura", "源頼朝の妻。承久の乱で御家人に団結を訴えた「尼将軍」"],
+      ["承久の乱", 1, "kamakura", "1221年、後鳥羽上皇が幕府を倒そうとして敗れた戦い"],
+      ["執権政治", 1, "kamakura", "将軍を補佐する執権の北条氏が実権を握った政治"],
+      ["北条泰時", 1, "kamakura", "武士のための初の法律「御成敗式目」を定めた第3代執権"],
+      ["御成敗式目", 1, "kamakura", "1232年、北条泰時が定めた武家社会のルール"],
+      ["元寇（文永の役・弘安の役）", 1, "kamakura", "フビライ・ハン率いる元軍が2度九州北部に襲来した戦い"],
+      ["徳政令", 1, "kamakura", "困窮した御家人を救うため借金を帳消しにした法令"],
+
+      // 1: 中世 - 南北朝
+      ["建武の新政", 1, "nanbokucho", "鎌倉幕府滅亡後、後醍醐天皇が始めた天皇中心の政治"],
+      ["後醍醐天皇", 1, "nanbokucho", "鎌倉幕府を倒して建武の新政を行い、のちに吉野へ逃れる"],
+      ["南北朝の動乱", 1, "nanbokucho", "京都の北朝と吉野の南朝に分かれて約60年続いた争い"],
+
+      // 1: 中世 - 室町
+      ["足利尊氏", 1, "muromachi", "後醍醐天皇に背き、京都に室町幕府を開いた初代将軍"],
+      ["室町幕府", 1, "muromachi", "京都の室町に置かれた足利氏の武家政権"],
+      ["足利義満", 1, "muromachi", "南北朝を統一し、金閣を建て、勘合貿易を始めた3代将軍"],
+      ["勘合貿易（日明貿易）", 1, "muromachi", "倭寇と区別するため勘合符を用いて行った明との貿易"],
+      ["足利義政", 1, "muromachi", "8代将軍。政治より文化を好み東山文化の銀閣を建てる"],
+      ["銀閣（東山文化）", 1, "muromachi", "足利義政が建てた、わび・さびを重んじる簡素な文化"],
+      ["応仁の乱", 1, "muromachi", "1467年、将軍の跡継ぎ争いから京都が焼け野原になった大乱"],
+      ["下剋上", 1, "muromachi", "実力によって下の者が上の者を倒してのし上がる風潮"],
+
+      // 1: 中世 - 戦国
+      ["戦国大名", 1, "sengoku", "応仁の乱後、分国法を定めて領国を独立支配した大名"],
+      ["鉄砲伝来（種子島）", 1, "sengoku", "1543年、ポルトガル人が漂着して伝えた最新兵器"],
+      ["キリスト教伝来（フランシスコ・ザビエル）", 1, "sengoku", "1549年、イエズス会の宣教師が鹿児島に伝えた宗教"],
+      ["長篠の戦い", 1, "sengoku", "1575年、織田・徳川連合軍が鉄砲隊で武田勝頼を破った戦い"],
+
+      // 1: 中世 - 安土桃山
+      ["織田信長", 1, "azuchimomoyama", "室町幕府を滅ぼし、安土城を拠点に天下統一を進めた武将"],
+      ["楽市・楽座", 1, "azuchimomoyama", "座の特権を廃止し、市場の税を免除して商業を自由化した政策"],
+      ["本能寺の変", 1, "azuchimomoyama", "1582年、明智光秀の謀反により織田信長が自害した事件"],
+      ["豊臣秀吉", 1, "azuchimomoyama", "信長の後を継いで全国統一を達成し、大阪城を築いた関白"],
+      ["太閤検地", 1, "azuchimomoyama", "全国統一の基準で田畑の面積・収穫高を測り耕作者を登録"],
+      ["刀狩", 1, "azuchimomoyama", "一揆を防ぐため農民から武器を取り上げた政策"],
+      ["兵農分離", 1, "azuchimomoyama", "検地と刀狩によって武士と農民の身分を明確に分けたこと"],
+
+      // 2: 近世 - 江戸（前期・中期）
+      ["徳川家康", 2, "edo_early_mid", "関ヶ原の戦いに勝ち、1603年に江戸幕府を開いた初代将軍"],
+      ["江戸幕府", 2, "edo_early_mid", "約260年間続いた徳川氏の武家政権"],
+      ["幕藩体制", 2, "edo_early_mid", "幕府と全国の藩が土地と人民を支配する仕組み"],
+      ["武家諸法度", 2, "edo_early_mid", "大名を統制するために幕府が定めた基本法"],
+      ["参勤交代", 2, "edo_early_mid", "大名に1年おきに江戸と領地を往復させた3代家光の制度"],
+      ["徳川家光", 2, "edo_early_mid", "参勤交代の制度化や鎖国を完成させた3代将軍"],
+      ["鎖国", 2, "edo_early_mid", "キリスト教禁止と貿易統制のため海外との往来を厳しく制限"],
+      ["出島", 2, "edo_early_mid", "長崎につくられた、オランダ商館が置かれた人工島"],
+      ["五街道", 2, "edo_early_mid", "東海道など江戸の日本橋を起点に整備された主要幹線道路"],
+      ["五人組", 2, "edo_early_mid", "年貢の納入や犯罪防止で連帯責任を負わせた農民の組"],
+      ["元禄文化", 2, "edo_early_mid", "17世紀末〜18世紀初め、上方（京都・大坂）中心の町人文化"],
+      ["松尾芭蕉", 2, "edo_early_mid", "『奥の細道』を著し、俳諧（俳句）を芸術に高めた人物"],
+      ["井原西鶴", 2, "edo_early_mid", "町人の生活や愛欲を描いた浮世草子の作者"],
+      ["近松門左衛門", 2, "edo_early_mid", "人形浄瑠璃や歌舞伎の脚本を書いた「日本のシェイクスピア」"],
+      ["享保の改革（徳川吉宗）", 2, "edo_early_mid", "8代将軍吉宗による目安箱の設置や上げ米の制などの改革"],
+      ["田沼意次", 2, "edo_early_mid", "株仲間の奨励や専売制など商業重視の政策を進めた老中"],
+      ["寛政の改革（松平定信）", 2, "edo_early_mid", "飢饉のあと倹約や囲い米の制、朱子学の奨励を行った改革"],
+      ["化政文化", 2, "edo_early_mid", "19世紀初め、江戸を中心に町人・庶民の間で栄えた文化"],
+      ["葛飾北斎", 2, "edo_early_mid", "『富嶽三十六景』を描いた化政文化を代表する浮世絵師"],
+      ["歌川広重", 2, "edo_early_mid", "『東海道五十三次』を描いた風景画の名手"],
+      ["天保の改革（水野忠邦）", 2, "edo_early_mid", "大塩平八郎の乱後、株仲間の解散や厳しい倹約令を出した改革"],
+
+      // 2: 近世 - 江戸（幕末）
+      ["ペリー（黒船来航）", 2, "edo_bakumatsu", "1853年、4隻の軍艦を率いて浦賀に来航したアメリカ使節"],
+      ["日米和親条約", 2, "edo_bakumatsu", "1854年、下田・函館の2港を開き200年以上の鎖国を終わらせた条約"],
+      ["日米修好通商条約", 2, "edo_bakumatsu", "1858年、領事裁判権を認め関税自主権がない不平等条約"],
+      ["井伊直弼", 2, "edo_bakumatsu", "勅許を得ずに日米修好通商条約を結び、桜田門外の変で暗殺された大老"],
+      ["安政の大獄", 2, "edo_bakumatsu", "井伊直弼が条約に反対する吉田松陰らを厳しく処罰した弾圧"],
+      ["尊王攘夷運動", 2, "edo_bakumatsu", "天皇を敬い、外国勢力を武力で打ち払おうとした運動"],
+      ["薩長同盟", 2, "edo_bakumatsu", "1866年、坂本龍馬らの仲介で薩摩藩と長州藩が結んだ倒幕同盟"],
+      ["坂本龍馬", 2, "edo_bakumatsu", "土佐藩出身。薩長同盟の仲介や「船中八策」で維新に尽力"],
+      ["大政奉還（徳川慶喜）", 2, "edo_bakumatsu", "1867年、15代将軍慶喜が政権を朝廷に返上した出来事"],
+      ["王政復古の大号令", 2, "edo_bakumatsu", "1867年12月、天皇中心の新政府樹立と幕府廃止を宣言した号令"],
+
+      // 3: 近代 - 明治
+      ["五箇条の御誓文", 3, "meiji", "1868年、明治天皇が神々に誓う形で示した新政府の基本方針"],
+      ["版籍奉還", 3, "meiji", "1869年、大名が領地（版）と人民（籍）を天皇に返上したこと"],
+      ["廃藩置県", 3, "meiji", "1871年、藩を廃止して府県を置き、中央集権化を進めた改革"],
+      ["学制", 3, "meiji", "1872年、満6歳以上の男女すべてが小学校に通うとした教育制度"],
+      ["徴兵令", 3, "meiji", "1873年、満20歳以上の男子に兵役の義務を課した法令"],
+      ["地租改正", 3, "meiji", "1873年、地価の3％を土地所有者が現金で納める税制改革"],
+      ["富国強兵", 3, "meiji", "欧米列強に対抗するため経済力と軍事力を高めようとしたスローガン"],
+      ["殖産興業", 3, "meiji", "富岡製糸場など官営模範工場をつくり近代産業を育てた政策"],
+      ["文明開化", 3, "meiji", "ざんぎり頭・洋装・ガス灯など欧米の生活文化が広まった動き"],
+      ["岩倉使節団", 3, "meiji", "岩倉具視・大久保利通らが条約改正交渉と欧米視察に派遣された使節"],
+      ["西南戦争（西郷隆盛）", 3, "meiji", "1877年、鹿児島で起きた最後の最大の士族の反乱"],
+      ["自由民権運動", 3, "meiji", "藩閥政治を批判し、国会開設や憲法制定を求めた政治運動"],
+      ["板垣退助", 3, "meiji", "民撰議院設立の建白書を提出し、自由党を結成した人物"],
+      ["大隈重信", 3, "meiji", "立憲改進党を結成し、のちに早稲田大学の前身を創設した人物"],
+      ["伊藤博文", 3, "meiji", "初代内閣総理大臣。ドイツで憲法を学び大日本帝国憲法を起草"],
+      ["大日本帝国憲法", 3, "meiji", "1889年発布。天皇主権を定めたアジア初の近代的憲法"],
+      ["帝国議会", 3, "meiji", "1890年開設。貴族院と衆議院の二院制からなる議会"],
+      ["ノルマントン号事件", 3, "meiji", "1886年、イギリス船沈没で日本人乗客だけ見殺しにされ不平等条約問題が沸騰"],
+      ["陸奥宗光（領事裁判権の撤廃）", 3, "meiji", "1894年、日清戦争直前にイギリスとの間で領事裁判権の撤廃に成功"],
+      ["小村寿太郎（関税自主権の回復）", 3, "meiji", "1911年、日露戦争後にアメリカとの交渉で関税自主権を完全回復"],
+      ["日清戦争", 3, "meiji", "1894〜95年、朝鮮の支配権をめぐって清と戦った戦争"],
+      ["下関条約", 3, "meiji", "日清戦争の講和条約。遼東半島・台湾の獲得と多額の賠償金を得る"],
+      ["三国干渉", 3, "meiji", "ロシア・フランス・ドイツが日本に遼東半島の返還を迫った圧力"],
+      ["日英同盟", 3, "meiji", "1902年、ロシアの南下に対抗するためイギリスと結んだ軍事同盟"],
+      ["日露戦争", 3, "meiji", "1904〜05年、満州・韓国の支配をめぐりロシアと戦った戦争"],
+      ["ポーツマス条約", 3, "meiji", "アメリカ大統領の仲介で結ばれた日露戦争の講和条約（賠償金なし）"],
+      ["韓国併合", 3, "meiji", "1910年、日本が韓国を植民地とし朝鮮総督府を置いた出来事"],
+
+      // 3: 近代 - 大正
+      ["第一次世界大戦", 3, "taisho", "1914〜18年、欧州を中心に戦われ、日本は日英同盟を理由に参戦"],
+      ["二十一か条の要求", 3, "taisho", "1915年、大戦中に日本が中国（袁世凱政府）に突きつけた要求"],
+      ["ロシア革命", 3, "taisho", "1917年、レーニンらが指導し世界初の社会主義政府が誕生した革命"],
+      ["シベリア出兵", 3, "taisho", "1918年、ロシア革命への干渉のため日本などがシベリアに派兵"],
+      ["米騒動", 3, "taisho", "1918年、シベリア出兵を見込んだ米の買い占め・値上がりに怒る全国的騒動"],
+      ["大正デモクラシー", 3, "taisho", "大正時代に高まった民主主義・自由主義を求める思潮や運動"],
+      ["吉野作造（民本主義）", 3, "taisho", "主権の所在は問わず、政治の目的は民衆の幸福にあると唱えた学者"],
+      ["原敬（本格的政党内閣）", 3, "taisho", "1918年、立憲政友会を率いて「平民宰相」と呼ばれた首相"],
+      ["関東大震災", 3, "taisho", "1923年9月1日、東京・横浜を中心に甚大な被害をもたらした大地震"],
+      ["普通選挙法", 3, "taisho", "1925年成立。納税額の制限をなくし満25歳以上の全男子に選挙権"],
+      ["治安維持法", 3, "taisho", "1925年成立。天皇制の否定や私有財産制の否定を取り締まる法律"],
+
+      // 4: 現代 - 昭和（戦前・戦中）
+      ["世界恐慌", 4, "showa_prewar", "1929年、ニューヨークの株価大暴落から世界中に広がった大不況"],
+      ["満州事変", 4, "showa_prewar", "1931年、関東軍が柳条湖事件を自作自演して満州を占領した事件"],
+      ["満州国", 4, "showa_prewar", "1932年、日本が清の元皇帝溥儀を執政として建国した傀儡国家"],
+      ["五・一五事件", 4, "showa_prewar", "1932年、海軍の青年将校らが犬養毅首相を暗殺し政党内閣が終わった事件"],
+      ["二・二六事件", 4, "showa_prewar", "1936年、陸軍の青年将校らが部隊を率いて東京中心部を占拠したクーデター未遂"],
+      ["日中戦争", 4, "showa_prewar", "1937年、盧溝橋事件をきっかけに始まった中国との全面戦争"],
+      ["国家総動員法", 4, "showa_prewar", "1938年、議会の承認なしに政府が物資や労働力を統制できる法律"],
+      ["日独伊三国同盟", 4, "showa_prewar", "1940年、日本・ドイツ・イタリアが結んだ軍事同盟"],
+      ["太平洋戦争", 4, "showa_prewar", "1941年12月8日の真珠湾攻撃から始まったアメリカ・イギリスとの戦争"],
+      ["ポツダム宣言", 4, "showa_prewar", "1945年7月、米・英・中が日本に無条件降伏を求めた宣言（8月14日受諾）"],
+      ["広島・長崎への原爆投下", 4, "showa_prewar", "1945年8月6日と9日、アメリカ軍が投下した人類史上初の核兵器"],
+
+      // 4: 現代 - 昭和（戦後）
+      ["GHQ（連合国軍総司令部）", 4, "showa_postwar", "マッカーサーを最高司令官とし、日本の非軍事化・民主化を進めた機関"],
+      ["財閥解体", 4, "showa_postwar", "三井・三菱・住友などの巨大企業グループを解散させた経済民主化"],
+      ["農地改革", 4, "showa_postwar", "地主の農地を政府が買い上げて小作人に安く売り渡し自作農を増やした改革"],
+      ["日本国憲法", 4, "showa_postwar", "1946年11月3日公布、1947年5月3日施行。国民主権・基本的人権の尊重・平和主義"],
+      ["サンフランシスコ平和条約", 4, "showa_postwar", "1951年調印、1952年発効。日本の主権回復と国際社会復帰を実現した条約"],
+      ["日米安全保障条約", 4, "showa_postwar", "サンフランシスコ平和条約と同時に結ばれ、アメリカ軍の駐留を認めた条約"],
+      ["冷戦", 4, "showa_postwar", "戦後、アメリカ中心の資本主義陣営とソ連中心の社会主義陣営が対立した状態"],
+      ["朝鮮戦争", 4, "showa_postwar", "1950〜53年、朝鮮半島で起きた戦争。日本は「特需景気」で経済復興"],
+      ["55年体制", 4, "showa_postwar", "1955年、自由民主党（与党）と日本社会党（野党）の二大政党時代が始まった体制"],
+      ["日ソ共同宣言（国際連合加盟）", 4, "showa_postwar", "1956年、ソ連と国交を回復し、同年に日本の国際連合加盟が実現"],
+      ["高度経済成長", 4, "showa_postwar", "1950年代半ば〜1973年まで年平均10％前後の経済成長が続いた時期"],
+      ["東京オリンピック（1964年）", 4, "showa_postwar", "アジア初のオリンピック開催。東海道新幹線も開業した戦後復興の象徴"],
+      ["日韓基本条約", 4, "showa_postwar", "1965年、日本と大韓民国の間で国交を正常化した条約"],
+      ["沖縄返還", 4, "showa_postwar", "1972年、佐藤栄作首相の交渉によりアメリカの施政権下から本土復帰"],
+      ["日中共同声明", 4, "showa_postwar", "1972年、田中角栄首相が訪中し中華人民共和国との国交正常化を実現"],
+      ["石油危機（オイルショック）", 4, "showa_postwar", "1973年、第四次中東戦争による原油価格高騰で高度経済成長が終了"],
+      ["バブル経済", 4, "showa_postwar", "1980年代後半、株価や地価が異常に高騰した好景気（昭和末期〜平成初期）"],
+
+      // 4: 現代 - 平成・令和
+      ["消費税導入", 4, "heisei_reiwa", "1989年（平成元年）4月、税率3％で初めて導入された間接税"],
+      ["バブル崩壊", 4, "heisei_reiwa", "1991年ごろ、株価と地価が急落し「失われた20年・30年」の不況へ"],
+      ["阪神・淡路大震災", 4, "heisei_reiwa", "1995年1月17日、兵庫県南部を中心に大きな被害を出した都市直下型地震"],
+      ["東日本大震災", 4, "heisei_reiwa", "2011年3月11日、東北地方太平洋沖地震と巨大津波・原発事故が発生"],
+      ["少子高齢化", 4, "heisei_reiwa", "出生数の減少と平均寿命の延びにより社会保障費が増大する現代の課題"],
+      ["SDGs（持続可能な開発目標）", 4, "heisei_reiwa", "2015年に国連で採択された、2030年までに達成すべき17の国際目標"]
+    ];
+
+    // オブジェクト配列へ変換
+    const ALL_WORDS = WORD_ENTRIES.map(([word, macroEra, subEra, hint]) => {
+      const macroObj = MACRO_ERAS[macroEra];
+      const subObj = macroObj.subEras.find(s => s.id === subEra);
+      return {
+        word,
+        macroEra,
+        macroName: macroObj.name,
+        subEra,
+        subName: subObj ? subObj.name : "",
+        hint
+      };
+    });
+
+    document.getElementById("totalWordsBadge").textContent = ALL_WORDS.length;
+
+    // ==========================================
+    // 2. サウンドエフェクト (Web Audio API)
+    // ==========================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, type, duration, startTimeOffset = 0, volume = 0.14) {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime + startTimeOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        if (type === "grab") {
+          playTone(520, "sine", 0.06, 0, 0.08);
+        } else if (type === "step1") {
+          // ステップ1突破の軽快な音
+          playTone(587.33, "triangle", 0.12, 0, 0.15);     // D5
+          playTone(880.00, "triangle", 0.16, 0.06, 0.15);  // A5
+        } else if (type === "correct") {
+          // ステップ2完全正解のピンポン音
+          playTone(659.25, "triangle", 0.12, 0, 0.16);     // E5
+          playTone(880.00, "triangle", 0.12, 0.07, 0.16);  // A5
+          playTone(1046.50, "triangle", 0.24, 0.14, 0.18); // C6
+        } else if (type === "wrong") {
+          // 不正解のブザー音
+          playTone(185, "sawtooth", 0.18, 0, 0.12);
+          playTone(155, "sawtooth", 0.24, 0.1, 0.12);
+        } else if (type === "finish") {
+          // クリアファンファーレ
+          playTone(523.25, "triangle", 0.12, 0, 0.16);
+          playTone(659.25, "triangle", 0.12, 0.09, 0.16);
+          playTone(783.99, "triangle", 0.12, 0.18, 0.16);
+          playTone(1046.50, "triangle", 0.35, 0.27, 0.2);
+        }
+      } catch (e) {
+        // 音声再生エラー無視
+      }
+    }
+
+    // ==========================================
+    // 3. ゲーム状態管理 & localStorage
+    // ==========================================
+    const STORAGE_KEY = "jh_history_2step_weak_v1";
+    let weakWordsSet = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+
+    let gameState = {
+      mode: "quick",
+      pinpointEra: null,
+      queue: [],
+      currentIndex: 0,
+      step: 1, // 1: 大時代仕分け, 2: 詳細時代仕分け
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      perfectCount: 0,
+      lives: 3,
+      showHint: true,
+      isLocked: false,
+      currentCardFailedOnce: false,
+      history: [],
+      sessionMistakes: []
+    };
+
+    // DOM参照
+    const startScreen = document.getElementById("startScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const wordCard = document.getElementById("wordCard");
+    const wordText = document.getElementById("wordText");
+    const hintBox = document.getElementById("hintBox");
+    const hintText = document.getElementById("hintText");
+    const step1ClearedBadge = document.getElementById("step1ClearedBadge");
+    const step1EraLabel = document.getElementById("step1EraLabel");
+    const cardGuideText = document.getElementById("cardGuideText");
+    const dropZonesGrid = document.getElementById("dropZonesGrid");
+    const feedbackBanner = document.getElementById("feedbackBanner");
+
+    function saveWeakWords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...weakWordsSet]));
+      updateWeakBadge();
+    }
+
+    function updateWeakBadge() {
+      document.getElementById("weakCountBadge").textContent = `${weakWordsSet.size}語`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toastMsg");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0");
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.add("opacity-0");
+      }, 2400);
+    }
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // ==========================================
+    // 4. 画面遷移・ゲーム開始
+    // ==========================================
+    function showStartScreen() {
+      updateWeakBadge();
+      startScreen.classList.remove("hidden");
+      gameScreen.classList.add("hidden");
+      gameScreen.classList.remove("flex");
+      resultScreen.classList.add("hidden");
+    }
+
+    function startEraPinpoint(eraId) {
+      gameState.pinpointEra = eraId;
+      startGame("pinpoint");
+    }
+
+    function startGame(mode) {
+      getAudioContext();
+      const showHint = document.getElementById("hintToggleStart").checked;
+
+      let pool = [];
+      if (mode === "quick") {
+        pool = shuffle(ALL_WORDS).slice(0, 10);
+      } else if (mode === "standard") {
+        pool = shuffle(ALL_WORDS).slice(0, 20);
+      } else if (mode === "survival") {
+        pool = shuffle(ALL_WORDS);
+      } else if (mode === "weak") {
+        const weakList = ALL_WORDS.filter(item => weakWordsSet.has(item.word));
+        if (weakList.length === 0) {
+          showToast("苦手単語はまだありません！まずは通常モードに挑戦しよう！");
+          return;
+        }
+        pool = shuffle(weakList);
+      } else if (mode === "sessionWeak") {
+        if (gameState.sessionMistakes.length === 0) return;
+        pool = shuffle(gameState.sessionMistakes);
+      } else if (mode === "pinpoint") {
+        const eraWords = ALL_WORDS.filter(item => item.macroEra === gameState.pinpointEra);
+        pool = shuffle(eraWords).slice(0, 12);
+      }
+
+      gameState = {
+        mode,
+        pinpointEra: gameState.pinpointEra,
+        queue: pool,
+        currentIndex: 0,
+        step: 1,
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        perfectCount: 0,
+        lives: 3,
+        showHint,
+        isLocked: false,
+        currentCardFailedOnce: false,
+        history: [],
+        sessionMistakes: []
+      };
+
+      startScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      gameScreen.classList.add("flex");
+
+      updateHintUI();
+      loadCurrentCard();
+    }
+
+    function replaySameMode() {
+      if (gameState.mode === "sessionWeak") {
+        startGame("quick");
+      } else {
+        startGame(gameState.mode);
+      }
+    }
+
+    function updateHintUI() {
+      const btn = document.getElementById("hintToggleGame");
+      btn.textContent = gameState.showHint ? "💡 ヒント: ON" : "💡 ヒント: OFF";
+      btn.className = gameState.showHint
+        ? "px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-700 transition"
+        : "px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-500 transition";
+
+      if (gameState.showHint) {
+        hintBox.classList.remove("hidden");
+      } else {
+        hintBox.classList.add("hidden");
+      }
+    }
+
+    function updateStatusUI() {
+      const progressText = document.getElementById("progressText");
+      const livesDisplay = document.getElementById("livesDisplay");
+      const scoreText = document.getElementById("scoreText");
+      const comboBadge = document.getElementById("comboBadge");
+
+      if (gameState.mode === "survival") {
+        progressText.textContent = `第 ${gameState.currentIndex + 1} 問`;
+        livesDisplay.classList.remove("hidden");
+        livesDisplay.classList.add("flex");
+        livesDisplay.textContent = "❤️".repeat(gameState.lives) + "🖤".repeat(Math.max(0, 3 - gameState.lives));
+      } else {
+        progressText.textContent = `${Math.min(gameState.currentIndex + 1, gameState.queue.length)} / ${gameState.queue.length}`;
+        livesDisplay.classList.add("hidden");
+        livesDisplay.classList.remove("flex");
+      }
+
+      scoreText.textContent = gameState.score;
+
+      if (gameState.combo >= 2) {
+        comboBadge.textContent = `🔥 ${gameState.combo} COMBO`;
+        comboBadge.classList.remove("opacity-0");
+      } else {
+        comboBadge.classList.add("opacity-0");
+      }
+    }
+
+    // ==========================================
+    // 5. ステップ1・ステップ2の描画＆ドロップゾーン生成
+    // ==========================================
+    function loadCurrentCard() {
+      if (gameState.mode === "survival" && gameState.currentIndex >= gameState.queue.length) {
+        gameState.queue = gameState.queue.concat(shuffle(ALL_WORDS));
+      }
+
+      const item = gameState.queue[gameState.currentIndex];
+      if (!item) {
+        finishGame();
+        return;
+      }
+
+      gameState.step = 1;
+      gameState.currentCardFailedOnce = false;
+      gameState.isLocked = false;
+
+      resetCardPosition(false);
+      wordCard.className = "word-card w-full bg-white border-2 border-slate-300 rounded-3xl p-5 sm:p-7 shadow-lg text-center relative select-none animate-pop-in";
+      feedbackBanner.classList.add("hidden");
+      step1ClearedBadge.classList.add("hidden");
+
+      hintText.textContent = `💡 ${item.hint}`;
+      wordText.textContent = item.word;
+      wordText.className = item.word.length >= 14
+        ? "font-pop font-black text-xl sm:text-2xl text-slate-900 tracking-tight leading-snug py-1"
+        : "font-pop font-black text-2xl sm:text-3xl text-slate-900 tracking-tight leading-snug py-1";
+
+      updateStepPills(1);
+      renderDropZonesStep1();
+      updateStatusUI();
+    }
+
+    function updateStepPills(step) {
+      const s1 = document.getElementById("step1Pill");
+      const s2 = document.getElementById("step2Pill");
+
+      if (step === 1) {
+        s1.className = "px-3.5 py-1 rounded-full text-xs font-pop font-black transition-all bg-indigo-600 text-white shadow-xs";
+        s2.className = "px-3.5 py-1 rounded-full text-xs font-pop font-black transition-all bg-slate-200 text-slate-500";
+        cardGuideText.textContent = "👇 STEP 1：下の5大時代ボックスへドラッグ（またはタップ）";
+      } else {
+        s1.className = "px-3.5 py-1 rounded-full text-xs font-pop font-black transition-all bg-emerald-100 text-emerald-800";
+        s2.className = "px-3.5 py-1 rounded-full text-xs font-pop font-black transition-all bg-emerald-600 text-white shadow-xs";
+        cardGuideText.textContent = "👇 STEP 2：同じカードを詳細時代ボックスへドラッグ！";
+      }
+    }
+
+    function renderDropZonesStep1() {
+      dropZonesGrid.className = "grid grid-cols-2 sm:grid-cols-5 gap-2.5";
+      dropZonesGrid.innerHTML = "";
+
+      MACRO_ERAS.forEach((era, idx) => {
+        const t = era.theme;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.target = String(era.id);
+        const colSpan = idx === 4 ? "col-span-2 sm:col-span-1" : "";
+
+        btn.className = `drop-zone ${colSpan} ${t.bg} ${t.hover} border-2 ${t.border} ${t.hoverBorder} rounded-2xl p-3 sm:p-4 text-center flex flex-col items-center justify-center min-h-[78px] sm:min-h-[112px] shadow-sm active:scale-95`;
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded-full ${t.badge} text-white font-pop font-black text-xs flex items-center justify-center mb-1">${idx + 1}</span>
+          <span class="font-pop font-black text-sm sm:text-base ${t.title} leading-tight">${era.name}</span>
+          <span class="text-[11px] font-bold ${t.sub} mt-0.5">${era.range}</span>
+        `;
+
+        btn.addEventListener("click", () => {
+          if (!gameState.isLocked) handleSelection(String(era.id));
+        });
+
+        dropZonesGrid.appendChild(btn);
+      });
+
+      document.getElementById("shortcutHelpText").innerHTML =
+        `キーボードの数字キー <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-600">1</kbd> 〜 <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-600">5</kbd> でも素早く仕分けできます`;
+    }
+
+    function renderDropZonesStep2(macroEraId) {
+      const macroObj = MACRO_ERAS[macroEraId];
+      const t = macroObj.theme;
+      const subs = macroObj.subEras;
+
+      // 詳細時代数に合わせてレスポンシブグリッド調整
+      if (subs.length === 6) {
+        dropZonesGrid.className = "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5";
+      } else if (subs.length === 5) {
+        dropZonesGrid.className = "grid grid-cols-2 sm:grid-cols-5 gap-2.5";
+      } else if (subs.length === 3) {
+        dropZonesGrid.className = "grid grid-cols-1 sm:grid-cols-3 gap-2.5";
+      } else {
+        dropZonesGrid.className = "grid grid-cols-2 gap-3 max-w-xl mx-auto w-full";
+      }
+
+      dropZonesGrid.innerHTML = "";
+
+      subs.forEach((sub, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.target = sub.id;
+
+        btn.className = `drop-zone animate-pop-in ${t.bg} ${t.hover} border-2 ${t.border} ${t.hoverBorder} rounded-2xl p-3 sm:p-4 text-center flex flex-col items-center justify-center min-h-[78px] sm:min-h-[108px] shadow-sm active:scale-95`;
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded-full ${t.badge} text-white font-pop font-black text-xs flex items-center justify-center mb-1">${idx + 1}</span>
+          <span class="font-pop font-black text-sm sm:text-base ${t.title} leading-tight">${sub.name}</span>
+          <span class="text-[11px] font-bold ${t.sub} mt-0.5">${sub.desc}</span>
+        `;
+
+        btn.addEventListener("click", () => {
+          if (!gameState.isLocked) handleSelection(sub.id);
+        });
+
+        dropZonesGrid.appendChild(btn);
+      });
+
+      document.getElementById("shortcutHelpText").innerHTML =
+        `キーボードの数字キー <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-600">1</kbd> 〜 <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-600">${subs.length}</kbd> でも仕分けできます`;
+    }
+
+    // ==========================================
+    // 6. 2段階判定ロジック
+    // ==========================================
+    function handleSelection(selectedValue) {
+      if (gameState.isLocked) return;
+      const item = gameState.queue[gameState.currentIndex];
+
+      if (gameState.step === 1) {
+        // --- STEP 1: 大時代判定 ---
+        const chosenMacroId = parseInt(selectedValue, 10);
+        const targetZone = dropZonesGrid.querySelector(`[data-target="${selectedValue}"]`);
+
+        if (chosenMacroId === item.macroEra) {
+          // STEP 1 正解 -> STEP 2へ展開！
+          gameState.isLocked = true;
+          playSound("step1");
+
+          const bonus = 50;
+          gameState.score += bonus;
+          showFloatingPoints(`+${bonus}`);
+
+          if (targetZone) {
+            targetZone.classList.add("ring-4", "ring-emerald-400", "scale-105");
+          }
+
+          setTimeout(() => {
+            gameState.step = 2;
+            resetCardPosition(false);
+
+            // カードにステップ1クリアバッジを表示
+            step1EraLabel.textContent = item.macroName;
+            step1ClearedBadge.classList.remove("hidden");
+
+            wordCard.className = "word-card w-full bg-white border-2 border-emerald-400 rounded-3xl p-5 sm:p-7 shadow-lg text-center relative select-none animate-pop-in";
+            feedbackBanner.classList.add("hidden");
+
+            updateStepPills(2);
+            renderDropZonesStep2(item.macroEra);
+            updateStatusUI();
+            gameState.isLocked = false;
+          }, 300);
+
+        } else {
+          // STEP 1 不正解
+          handleMistake(item, `❌ 大時代は <span class="underline font-black">${item.macroName}</span> です！（さらに <span class="underline font-black">${item.subName}</span>）`, selectedValue, String(item.macroEra));
+        }
+
+      } else {
+        // --- STEP 2: 詳細時代判定 ---
+        const targetZone = dropZonesGrid.querySelector(`[data-target="${selectedValue}"]`);
+
+        if (selectedValue === item.subEra) {
+          // STEP 2 正解（完全クリア！）
+          gameState.isLocked = true;
+          playSound("correct");
+
+          if (!gameState.currentCardFailedOnce) {
+            gameState.combo++;
+            gameState.maxCombo = Math.max(gameState.maxCombo, gameState.combo);
+            gameState.perfectCount++;
+            if (weakWordsSet.has(item.word)) {
+              weakWordsSet.delete(item.word);
+              saveWeakWords();
+            }
+          }
+
+          const points = 100 + Math.min(gameState.combo * 15, 150);
+          gameState.score += points;
+
+          gameState.history.push({
+            item,
+            isPerfect: !gameState.currentCardFailedOnce
+          });
+
+          wordCard.className = "word-card w-full bg-emerald-50 border-2 border-emerald-500 rounded-3xl p-5 sm:p-7 shadow-lg text-center relative select-none";
+          if (targetZone) {
+            targetZone.classList.add("ring-4", "ring-emerald-400", "scale-105");
+          }
+
+          showFloatingPoints(`+${points}`);
+          updateStatusUI();
+
+          setTimeout(() => {
+            advanceToNextCard();
+          }, 420);
+
+        } else {
+          // STEP 2 不正解
+          handleMistake(item, `❌ 正解は <span class="underline font-black">${item.macroName} ＞ ${item.subName}</span> です！`, selectedValue, item.subEra);
+        }
+      }
+    }
+
+    function handleMistake(item, bannerHtml, wrongTargetId, correctTargetId) {
+      gameState.isLocked = true;
+      playSound("wrong");
+      gameState.combo = 0;
+      gameState.currentCardFailedOnce = true;
+
+      if (!gameState.sessionMistakes.some(m => m.word === item.word)) {
+        gameState.sessionMistakes.push(item);
+      }
+      weakWordsSet.add(item.word);
+      saveWeakWords();
+
+      if (gameState.mode === "survival") {
+        gameState.lives--;
+      }
+
+      gameState.history.push({
+        item,
+        isPerfect: false
+      });
+
+      resetCardPosition(true);
+      wordCard.className = "word-card w-full bg-rose-50 border-2 border-rose-500 rounded-3xl p-5 sm:p-7 shadow-lg text-center relative select-none animate-shake";
+
+      const wrongZone = dropZonesGrid.querySelector(`[data-target="${wrongTargetId}"]`);
+      const correctZone = dropZonesGrid.querySelector(`[data-target="${correctTargetId}"]`);
+      if (wrongZone) wrongZone.classList.add("ring-4", "ring-rose-400");
+      if (correctZone) correctZone.classList.add("ring-4", "ring-emerald-400", "scale-105");
+
+      feedbackBanner.innerHTML = bannerHtml;
+      feedbackBanner.className = "w-full max-w-md mb-2.5 px-4 py-2 rounded-2xl text-center font-bold text-xs sm:text-sm bg-rose-100 text-rose-900 border border-rose-300 shadow-xs animate-pop-in";
+      feedbackBanner.classList.remove("hidden");
+
+      updateStatusUI();
+
+      setTimeout(() => {
+        if (gameState.mode === "survival" && gameState.lives <= 0) {
+          finishGame();
+          return;
+        }
+        advanceToNextCard();
+      }, 1450);
+    }
+
+    function advanceToNextCard() {
+      gameState.currentIndex++;
+      if (gameState.mode !== "survival" && gameState.currentIndex >= gameState.queue.length) {
+        finishGame();
+      } else {
+        loadCurrentCard();
+      }
+    }
+
+    function showFloatingPoints(text) {
+      const container = document.getElementById("cardContainer");
+      const el = document.createElement("div");
+      el.textContent = text;
+      el.className = "floating-score absolute -top-6 font-pop font-black text-2xl text-emerald-600 drop-shadow-xs z-30";
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 800);
+    }
+
+    // ==========================================
+    // 7. ドラッグ＆ドロップ実装 (Pointer Events)
+    // ==========================================
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+    let currentHoveredTarget = null;
+
+    function resetCardPosition(smooth = true) {
+      if (!smooth) {
+        wordCard.style.transition = "none";
+      } else {
+        wordCard.style.transition = "transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)";
+      }
+      wordCard.style.transform = "translate3d(0px, 0px, 0px) rotate(0deg)";
+      if (!smooth) {
+        void wordCard.offsetWidth;
+        wordCard.style.transition = "";
+      }
+    }
+
+    wordCard.addEventListener("pointerdown", (e) => {
+      if (gameState.isLocked) return;
+      isDragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      wordCard.classList.add("dragging");
+      wordCard.setPointerCapture(e.pointerId);
+      playSound("grab");
+    });
+
+    wordCard.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      const rotate = Math.max(-12, Math.min(12, dx * 0.04));
+
+      wordCard.style.transform = `translate3d(${dx}px, ${dy}px, 0px) rotate(${rotate}deg) scale(1.03)`;
+
+      const cardRect = wordCard.getBoundingClientRect();
+      const centerX = cardRect.left + cardRect.width / 2;
+      const centerY = cardRect.top + cardRect.height / 2;
+
+      let matchedTarget = null;
+      const zones = dropZonesGrid.querySelectorAll(".drop-zone");
+
+      zones.forEach(zone => {
+        const rect = zone.getBoundingClientRect();
+        const pad = 10;
+        if (
+          centerX >= rect.left - pad &&
+          centerX <= rect.right + pad &&
+          centerY >= rect.top - pad &&
+          centerY <= rect.bottom + pad
+        ) {
+          matchedTarget = zone.dataset.target;
+          zone.classList.add("drag-over");
+        } else {
+          zone.classList.remove("drag-over");
+        }
+      });
+
+      currentHoveredTarget = matchedTarget;
+    });
+
+    function handlePointerRelease() {
+      if (!isDragging) return;
+      isDragging = false;
+      wordCard.classList.remove("dragging");
+
+      const zones = dropZonesGrid.querySelectorAll(".drop-zone");
+      zones.forEach(z => z.classList.remove("drag-over"));
+
+      if (currentHoveredTarget !== null) {
+        const chosen = currentHoveredTarget;
+        currentHoveredTarget = null;
+        handleSelection(chosen);
+      } else {
+        resetCardPosition(true);
+      }
+    }
+
+    wordCard.addEventListener("pointerup", handlePointerRelease);
+    wordCard.addEventListener("pointercancel", handlePointerRelease);
+
+    // キーボード操作（1〜6キー）
+    document.addEventListener("keydown", (e) => {
+      if (gameScreen.classList.contains("hidden") || gameState.isLocked) return;
+      if (["1", "2", "3", "4", "5", "6"].includes(e.key)) {
+        const idx = parseInt(e.key, 10) - 1;
+        const zones = dropZonesGrid.querySelectorAll(".drop-zone");
+        if (zones[idx]) {
+          handleSelection(zones[idx].dataset.target);
+        }
+      }
+    });
+
+    // ==========================================
+    // 8. リザルト画面
+    // ==========================================
+    function finishGame() {
+      playSound("finish");
+      gameScreen.classList.add("hidden");
+      gameScreen.classList.remove("flex");
+      resultScreen.classList.remove("hidden");
+
+      const total = gameState.history.length;
+      const accuracy = total > 0 ? Math.round((gameState.perfectCount / total) * 100) : 0;
+
+      let rank = "C";
+      let comment = "間違えた単語を『苦手集中特訓』で復習すれば一気に伸びるよ！";
+      if (accuracy === 100 && total >= 5) {
+        rank = "S";
+        comment = "パーフェクト！2段階仕分けを全問一発クリアはすごすぎる！受験本番もバッチリ！";
+      } else if (accuracy >= 80) {
+        rank = "A";
+        comment = "ナイス！17時代の区別がかなり身についてるよ。あと少しで完璧！";
+      } else if (accuracy >= 60) {
+        rank = "B";
+        comment = "いい調子！間違えた時代の前後関係を確認して、もう1回チャレンジしよう！";
+      }
+
+      document.getElementById("resultRank").textContent = rank;
+      document.getElementById("resultScore").textContent = gameState.score;
+      document.getElementById("resultAccuracy").textContent = `${accuracy}%`;
+      document.getElementById("resultCombo").textContent = gameState.maxCombo;
+      document.getElementById("resultComment").textContent = comment;
+
+      const retryBtn = document.getElementById("retryMistakesBtn");
+      if (gameState.sessionMistakes.length > 0) {
+        retryBtn.classList.remove("hidden");
+        retryBtn.textContent = `間違えた${gameState.sessionMistakes.length}語だけ再挑戦！`;
+      } else {
+        retryBtn.classList.add("hidden");
+      }
+
+      // 振り返りリスト描画
+      const reviewList = document.getElementById("reviewList");
+      reviewList.innerHTML = "";
+      gameState.history.forEach(entry => {
+        const row = document.createElement("div");
+        row.className = "py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs sm:text-sm";
+        row.innerHTML = `
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2">
+              <span class="font-black">${entry.isPerfect ? "⭕" : "❌"}</span>
+              <span class="font-bold text-slate-900">${entry.item.word}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 pl-6">${entry.item.hint}</p>
+          </div>
+          <div class="pl-6 sm:pl-0 shrink-0">
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${entry.isPerfect ? "bg-slate-100 text-slate-700" : "bg-rose-100 text-rose-800"}">
+              ${entry.item.macroName} ＞ ${entry.item.subName}
+            </span>
+          </div>
+        `;
+        reviewList.appendChild(row);
+      });
+    }
+
+    // ==========================================
+    // 9. 全単語帳モーダル＆その他UI操作
+    // ==========================================
+    const dictModal = document.getElementById("dictModal");
+    const dictContent = document.getElementById("dictContent");
+
+    document.getElementById("dictModalTitle").textContent = `全17時代・収録単語帳（全${ALL_WORDS.length}語）`;
+
+    document.getElementById("dictBtn").addEventListener("click", () => {
+      dictModal.classList.remove("hidden");
+      dictModal.classList.add("flex");
+      renderDictTab(0);
+    });
+
+    document.getElementById("closeDictBtn").addEventListener("click", () => {
+      dictModal.classList.add("hidden");
+      dictModal.classList.remove("flex");
+    });
+
+    dictModal.addEventListener("click", (e) => {
+      if (e.target === dictModal) {
+        dictModal.classList.add("hidden");
+        dictModal.classList.remove("flex");
+      }
+    });
+
+    function renderDictTab(macroIndex) {
+      document.querySelectorAll(".dict-tab").forEach(btn => {
+        const isTarget = parseInt(btn.dataset.tab, 10) === macroIndex;
+        btn.className = isTarget
+          ? "dict-tab px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-indigo-600 text-white"
+          : "dict-tab px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-slate-100";
+      });
+
+      const macroObj = MACRO_ERAS[macroIndex];
+      dictContent.innerHTML = "";
+
+      macroObj.subEras.forEach(sub => {
+        const words = ALL_WORDS.filter(w => w.macroEra === macroIndex && w.subEra === sub.id);
+        const block = document.createElement("div");
+        block.className = "space-y-2";
+
+        const badgesHtml = words.map(w => {
+          const isWeak = weakWordsSet.has(w.word);
+          return `<span title="${w.hint}" class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold ${isWeak ? "bg-rose-50 text-rose-700 border border-rose-300" : "bg-slate-100 text-slate-700"}">${w.word}</span>`;
+        }).join("");
+
+        block.innerHTML = `
+          <div class="flex items-center gap-2">
+            <h4 class="text-xs font-black text-indigo-700 bg-indigo-50 px-3 py-1 rounded-lg">${sub.name}（${words.length}語）</h4>
+            <span class="text-[11px] text-slate-400 font-bold">${sub.desc}</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">${badgesHtml}</div>
+        `;
+        dictContent.appendChild(block);
+      });
+    }
+
+    document.getElementById("hintToggleGame").addEventListener("click", () => {
+      gameState.showHint = !gameState.showHint;
+      document.getElementById("hintToggleStart").checked = gameState.showHint;
+      updateHintUI();
+    });
+
+    document.getElementById("soundToggleBtn").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundOnIcon").classList.toggle("hidden", !soundEnabled);
+      document.getElementById("soundOffIcon").classList.toggle("hidden", soundEnabled);
+      showToast(soundEnabled ? "効果音：ON" : "効果音：OFF");
+    });
+
+    document.getElementById("homeBtn").addEventListener("click", () => {
+      showStartScreen();
+    });
+
+    // 初期表示
+    updateWeakBadge();
+  </script>
+</body>
+</html>
